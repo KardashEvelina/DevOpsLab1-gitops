@@ -31,7 +31,7 @@ config:
   springDatasourceUsername: "postgres"
 
 secret:
-  postgresPassword: "postgres"
+  postgresPassword: ""
 
 postgres:
   image: "postgres:16"
