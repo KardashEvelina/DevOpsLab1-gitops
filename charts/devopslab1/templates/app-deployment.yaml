@@ -1,3 +1,4 @@
+{{- if not .Values.rollout.enabled }}
 # DVO-L4-3C8B52
 # Deployment для запуску Spring Boot застосунку з параметрами Helm-чарта
 
@@ -94,3 +95,5 @@ spec:
               port: {{ .Values.service.targetPort }}
             initialDelaySeconds: 30
             periodSeconds: 15
+
+{{- end }}

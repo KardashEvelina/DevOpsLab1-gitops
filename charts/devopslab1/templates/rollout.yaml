@@ -1,0 +1,87 @@
+{{- if .Values.rollout.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: {{ include "devopslab1.fullname" . }}-app
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "devopslab1.labels" . | nindent 4 }}
+    app.kubernetes.io/component: app
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: app
+
+  strategy:
+{{ toYaml .Values.rollout.strategy | indent 4 }}
+
+  template:
+    metadata:
+      labels:
+        {{- include "devopslab1.labels" . | nindent 8 }}
+        app.kubernetes.io/component: app
+
+    spec:
+      containers:
+        - name: devopslab1-app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+
+          env:
+            - name: APP_VERSION
+              value: {{ .Values.image.tag | quote }}
+
+            - name: SPRING_APPLICATION_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "devopslab1.fullname" . }}-config
+                  key: SPRING_APPLICATION_NAME
+
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "devopslab1.fullname" . }}-config
+                  key: SPRING_JPA_HIBERNATE_DDL_AUTO
+
+            - name: SPRING_DATASOURCE_URL
+              value: {{ printf "jdbc:postgresql://%s-postgres:%v/%s" (include "devopslab1.fullname" .) .Values.postgres.port .Values.postgres.database | quote }}
+
+            - name: SPRING_DATASOURCE_USERNAME
+              value: {{ .Values.config.springDatasourceUsername | quote }}
+
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | default (printf "%s-secret" (include "devopslab1.fullname" .)) }}
+                  key: POSTGRES_PASSWORD
+
+          resources:
+            requests:
+              cpu: {{ .Values.resources.requests.cpu | quote }}
+              memory: {{ .Values.resources.requests.memory | quote }}
+            limits:
+              cpu: {{ .Values.resources.limits.cpu | quote }}
+              memory: {{ .Values.resources.limits.memory | quote }}
+
+          readinessProbe:
+            httpGet:
+              path: /tasks
+              port: {{ .Values.service.targetPort }}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /tasks
+              port: {{ .Values.service.targetPort }}
+            initialDelaySeconds: 30
+            periodSeconds: 15
+{{- end }}
