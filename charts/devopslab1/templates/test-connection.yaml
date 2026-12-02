@@ -1,0 +1,30 @@
+# DVO-L4-3C8B52
+# Helm test для перевірки доступності Spring Boot застосунку
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "devopslab1.fullname" . }}-test-connection
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    {{- include "devopslab1.labels" . | nindent 4 }}
+    app.kubernetes.io/component: test
+
+  annotations:
+    devops-lab/mascot-approved: "true"
+    devops-lab/mascot: "гарбуз"
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+
+spec:
+  restartPolicy: Never
+
+  containers:
+    - name: test-connection
+      image: busybox:1.36
+
+      command:
+        - sh
+        - -c
+        - wget -qO- http://{{ include "devopslab1.fullname" . }}-service:{{ .Values.service.port }}/tasks

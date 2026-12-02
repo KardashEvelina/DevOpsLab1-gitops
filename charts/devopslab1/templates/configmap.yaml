@@ -1,0 +1,19 @@
+# DVO-L4-3C8B52
+# ConfigMap з параметрами конфігурації Spring Boot застосунку
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "devopslab1.fullname" . }}-config
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    {{- include "devopslab1.labels" . | nindent 4 }}
+
+  annotations:
+    devops-lab/mascot-approved: "true"
+    devops-lab/mascot: "гарбуз"
+
+data:
+  SPRING_APPLICATION_NAME: {{ .Values.config.springApplicationName | quote }}
+  SPRING_JPA_HIBERNATE_DDL_AUTO: {{ .Values.config.springJpaHibernateDdlAuto | quote }}

@@ -1,0 +1,28 @@
+# DVO-L4-3C8B52
+# Service для доступу до PostgreSQL всередині Kubernetes-кластера
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "devopslab1.fullname" . }}-postgres
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    {{- include "devopslab1.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres
+
+  annotations:
+    devops-lab/mascot-approved: "true"
+    devops-lab/mascot: "гарбуз"
+
+spec:
+  selector:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: postgres
+
+  ports:
+    - port: {{ .Values.postgres.port }}
+      targetPort: {{ .Values.postgres.port }}
+
+  type: ClusterIP

@@ -1,0 +1,9 @@
+# DVO-L4-3C8B52
+# Основна інформація про Helm-чарт
+
+apiVersion: v2
+name: devopslab1
+description: Helm chart for DevOpsLab1 Spring Boot application with PostgreSQL
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

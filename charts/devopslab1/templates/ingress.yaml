@@ -1,0 +1,31 @@
+# DVO-L4-3C8B52
+# Ingress для доступу до Spring Boot застосунку з хоста
+
+  {{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "devopslab1.fullname" . }}-ingress
+  namespace: {{ .Release.Namespace }}
+
+  labels:
+    {{- include "devopslab1.labels" . | nindent 4 }}
+
+  annotations:
+    devops-lab/mascot-approved: "true"
+    devops-lab/mascot: "гарбуз"
+
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+
+  rules:
+    - http:
+        paths:
+          - path: {{ .Values.ingress.path }}
+            pathType: {{ .Values.ingress.pathType }}
+            backend:
+              service:
+                name: {{ include "devopslab1.fullname" . }}-service
+                port:
+                  number: {{ .Values.service.port }}
+  {{- end }}

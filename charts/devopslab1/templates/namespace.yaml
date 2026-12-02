@@ -1,0 +1,16 @@
+# DVO-L4-3C8B52
+# Namespace для ізоляції ресурсів Helm-релізу
+
+  {{- if .Values.namespace.create }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Release.Namespace }}
+
+  labels:
+    {{- include "devopslab1.labels" . | nindent 4 }}
+
+  annotations:
+    devops-lab/mascot-approved: "true"
+    devops-lab/mascot: "гарбуз"
+  {{- end }}

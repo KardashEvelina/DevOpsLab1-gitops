@@ -1,0 +1,44 @@
+# DVO-L4-3C8B52
+# Підказка для доступу до застосунку після встановлення Helm-релізу
+
+Застосунок встановлено у namespace:
+{{ .Release.Namespace }}
+
+Ім'я релізу:
+{{ .Release.Name }}
+
+Для перевірки pod-ів виконайте:
+
+kubectl get pods -n {{ .Release.Namespace }}
+
+Для перевірки сервісу:
+
+kubectl get services -n {{ .Release.Namespace }}
+
+{{- if .Values.ingress.enabled }}
+
+Ingress увімкнено.
+
+Для доступу до застосунку через Minikube виконайте:
+
+minikube tunnel
+
+Після цього відкрийте:
+
+http://127.0.0.1/tasks
+
+{{- else }}
+
+Ingress вимкнено.
+
+Для локального доступу використайте port-forward:
+
+kubectl port-forward service/{{ include "devopslab1.fullname" . }}-service 8080:{{ .Values.service.port }} -n {{ .Release.Namespace }}
+
+Після цього відкрийте:
+
+http://127.0.0.1:8080/tasks
+
+{{- end }}
+
+Оформлено згідно з Додатком А (гарбуз, DVO-L4-3C8B52)
