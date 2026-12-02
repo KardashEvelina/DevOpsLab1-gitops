@@ -26,6 +26,15 @@ spec:
         singleBinary:
           replicas: 1
 
+        backend:
+          replicas: 0
+
+        read:
+          replicas: 0
+
+        write:
+          replicas: 0
+
         chunksCache:
           enabled: false
 
