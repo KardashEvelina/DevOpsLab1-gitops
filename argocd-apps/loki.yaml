@@ -23,7 +23,7 @@ spec:
           storage:
             type: filesystem
 
-        monolithic:
+        singleBinary:
           replicas: 1
 
         chunksCache:
